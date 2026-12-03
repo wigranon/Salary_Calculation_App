@@ -255,7 +255,7 @@ details[open] summary::after{content:"▴"}
 (function(){
   var KEY="salary-calc-v1";
   var DEFAULTS={
-    positions:[{name:"Site Engineer",base:19000}],
+    positions:[{name:"Site Engineer",base:20000}],
     posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:24000, oldBonus:1.5, newBonus:3,
     b1:2000, b2:1000, bLic:1000, bHon:1500, rnd:1, mode:"compound"
   };
@@ -265,7 +265,7 @@ details[open] summary::after{content:"▴"}
   function load(){
     try{
       var raw=localStorage.getItem(KEY);
-      if(raw){var o=JSON.parse(raw); if(o&&o.positions&&o.positions.length){S=Object.assign(clone(DEFAULTS),o);S.positions.forEach(function(p){if(p.name==="Site Engineer"&&p.base===20000)p.base=19000;});}}
+      if(raw){var o=JSON.parse(raw); if(o&&o.positions&&o.positions.length){S=Object.assign(clone(DEFAULTS),o);}}
     }catch(e){}
   }
   function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
