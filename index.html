@@ -26,6 +26,7 @@
   --accent:#d9480f;
   --accent-ink:#ffffff;
   --accent-soft:#fdeee6;
+  --link:#1971c2;  
   --font:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
@@ -76,7 +77,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .cmp-h{font-size:1rem;font-weight:700;margin:0}
 .cmp-sub{font-size:.875rem;font-weight:700;margin:4px 0 0;color:var(--accent)}
 details.mini{border:0;margin-top:-4px}
-details.mini summary{padding:8px 0;min-height:40px;font-size:.8125rem;font-weight:600;color:var(--accent)}
+details.mini summary{padding:8px 0;min-height:40px;font-size:.8125rem;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px}
 details.mini dl{padding:4px 0 6px}
 .good{color:#2b8a3e}.bad{color:#c0362c}
 .check .d{font-weight:400;color:var(--muted);font-size:.8125rem;display:block}
@@ -319,8 +320,8 @@ details[open] summary::after{content:"▴"}
     var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
     $("cmpNew").innerHTML=dl([
       ["ถ้า BSY เสนอให้ที่(บาทต่อเดือน)",fmt(c.net)],
-      ["ฐานเงินเดือน BSY จะ (สูง/ต่ำ) กว่าจุด BreakEven Point",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
       ["เงินเดือนจิงเมื่อรวมโบนัสแล้ว (เฉลี่ยต่อเดือน)(÷12เดือน) คือ",fmt(nAvg),true],
+      ["ฐานเงินเดือน BSY จะ (สูง/ต่ำ) กว่าจุด BreakEven Point",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
       ["รวมรายได้ตลอดทั้งปีเพิ่มหรือลดจากบริษัทเดิม",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
     ]);
     $("cmpNewX").innerHTML=dl([
