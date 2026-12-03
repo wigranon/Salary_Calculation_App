@@ -308,8 +308,8 @@ details[open] summary::after{content:"▴"}
     var oS=Math.max(0,num(S.oldSal,0)), oB=Math.max(0,num(S.oldBonus,0)), nB=Math.max(0,num(S.newBonus,0));
     var oAnn=oS*(12+oB), oAvg=oAnn/12;
     $("cmpOld").innerHTML=dl([
-      ["เรทเงินเดือนบริษัทเดิม(บาทต่อเดือน)",fmt(oS)],
-      ["เงินเดือนจิงเฉลี่ยต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(oAvg),true]
+      ["เรตเงินเดือนบริษัทเดิม(บาทต่อเดือน)",fmt(oS)],
+      ["เงินเดือนจิงเมื่อรวมโบนัสแล้ว (เฉลี่ยต่อเดือน)(÷12เดือน)",fmt(oAvg),true]
     ]);
     $("cmpOldX").innerHTML=dl([
       ["โบนัสบริษัทเดิม"+mt(oB)+" เดือน",fmt(oS*oB)],
@@ -319,9 +319,9 @@ details[open] summary::after{content:"▴"}
     var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
     $("cmpNew").innerHTML=dl([
       ["ถ้า BSY เสนอให้ที่",fmt(c.net)],
-      ["ฐานเงินเดือน BSY จะ (สูง/ต่ำ) กว่าที่",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
-      ["เงินเดือนจิงเฉลี่ยต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(nAvg),true],
-      ["รวมรายได้ตลอดทั้งปีต่างจากบริษัทเดิม",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
+      ["ฐานเงินเดือน BSY จะ (สูง/ต่ำ) กว่าจุด BreakEven",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
+      ["เงินเดือนจิงเมื่อรวมโบนัสแล้ว (เฉลี่ยต่อเดือน)(÷12เดือน) คือ",fmt(nAvg),true],
+      ["รวมรายได้ตลอดทั้งปีเพิ่มหรือลดจากบริษัทเดิม",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
     ]);
     $("cmpNewX").innerHTML=dl([
       ["โบนัส BSY ที่"+mt(nB)+" เดือน",fmt(c.net*nB)],
