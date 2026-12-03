@@ -197,7 +197,7 @@ details[open] summary::after{content:"▴"}
     <details class="mini"><summary>ดูรายละเอียดโบนัสและรายได้ทั้งปี</summary><dl id="cmpOldX"></dl></details>
     <p class="cmp-sub">อัตราเงินเดือน Break Even ขั้นต่ำที่ต้องเสนอให้เท่ากับบริษัทเก่าคือ</p>
     <dl id="cmpEq"></dl>
-    <p class="cmp-sub">บริษัท BSY (ตามเงินเดือนที่ระบุข้างต้น)</p>
+    <p class="cmp-sub">บริษัท BSY (เสนอตามฐานโครงสร้างเงินเดือนที่ระบุข้างต้น)</p>
     <dl id="cmpNew"></dl>
     <details class="mini"><summary>ดูรายละเอียดโบนัสและรายได้ทั้งปี</summary><dl id="cmpNewX"></dl></details>
     <p class="note">รายได้ทั้งปี = เงินเดือน × (12 + เดือนโบนัส) แล้วหาร 12 ได้รายได้เฉลี่ยต่อเดือน โบนัสบริษัทที่สมัครคิดจากเงินเดือนสุทธิด้านบน</p>
@@ -309,7 +309,7 @@ details[open] summary::after{content:"▴"}
     var oAnn=oS*(12+oB), oAvg=oAnn/12;
     $("cmpOld").innerHTML=dl([
       ["เรทเงินเดือนบริษัทเดิม(บาทต่อเดือน)",fmt(oS)],
-      ["รายได้จิงเฉลี่ยต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(oAvg),true]
+      ["เงินเดือนจิงเฉลี่ยต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(oAvg),true]
     ]);
     $("cmpOldX").innerHTML=dl([
       ["โบนัสบริษัทเดิม"+mt(oB)+" เดือน",fmt(oS*oB)],
@@ -319,9 +319,9 @@ details[open] summary::after{content:"▴"}
     var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
     $("cmpNew").innerHTML=dl([
       ["ถ้า BSY เสนอให้ที่",fmt(c.net)],
-      ["เงินเดือน BSY จะ (สูง/ต่ำ) กว่า",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
-      ["รายได้จิงเฉลี่ยต่อเดือนเมื่อรวมโบนัส (÷12เดือน)",fmt(nAvg),true],
-      ["รายได้รวมทั้งปีต่างจากบริษัทเดิม",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
+      ["ฐานเงินเดือน BSY จะ (สูง/ต่ำ) กว่าที่",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
+      ["เงินเดือนจิงเฉลี่ยต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(nAvg),true],
+      ["รวมรายได้ตลอดทั้งปีต่างจากบริษัทเดิม",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
     ]);
     $("cmpNewX").innerHTML=dl([
       ["โบนัส BSY ที่"+mt(nB)+" เดือน",fmt(c.net*nB)],
