@@ -179,7 +179,7 @@ details[open] summary::after{content:"▴"}
     <h2 class="cmp-h">เปรียบเทียบบริษัทเก่าที่ทำกับBSY</h2>
     <div class="row">
       <div>
-        <label for="oldSal">ที่ทำอยู๋ (บาท)</label>
+        <label for="oldSal">เรตเงินเดือนที่ทำอยู่เดิม (บาท)</label>
         <input id="oldSal" type="number" inputmode="numeric" min="0" step="500">
       </div>
       <div>
@@ -188,7 +188,7 @@ details[open] summary::after{content:"▴"}
       </div>
     </div>
     <div>
-      <label for="newBonus">โบนัสบริษัทที่สมัครใหม่(BSY) (เดือน)</label>
+      <label for="newBonus">โบนัสบริษัท BSY (เดือน)</label>
       <input id="newBonus" type="number" inputmode="decimal" min="0" step="0.1">
     </div>
 
@@ -308,8 +308,8 @@ details[open] summary::after{content:"▴"}
     var oS=Math.max(0,num(S.oldSal,0)), oB=Math.max(0,num(S.oldBonus,0)), nB=Math.max(0,num(S.newBonus,0));
     var oAnn=oS*(12+oB), oAvg=oAnn/12;
     $("cmpOld").innerHTML=dl([
-      ["เงินเดือนบริษัทเก่า ต่อเดือน",fmt(oS)],
-      ["เฉลี่ยต่อเดือนเมื่อรวมโบนัส (÷12)",fmt(oAvg),true]
+      ["เงินเดือนบริษัทเดิม บาทต่อเดือน",fmt(oS)],
+      ["รายได้จิงต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(oAvg),true]
     ]);
     $("cmpOldX").innerHTML=dl([
       ["โบนัส "+mt(oB)+" เดือน",fmt(oS*oB)],
@@ -318,9 +318,9 @@ details[open] summary::after{content:"▴"}
     var eq=oAnn/(12+nB), dEq=c.net-eq;
     var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
     $("cmpNew").innerHTML=dl([
-      ["BSY เงินเดือนเสนอให้ที่",fmt(c.net)],
-      ["โครงสร้างเงินเดือน BSY ที่ระบุ (สูง/ต่ำ) ไปเท่าไร",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
-      ["เฉลี่ยต่อเดือนเมื่อรวมโบนัส (÷12)",fmt(nAvg),true],
+      ["ถ้า BSY เสนอให้ที่",fmt(c.net)],
+      ["สรุป:โครงสร้างเงินเดือนของ BSY จะ (สูง/ต่ำ) ไป",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
+      ["รายได้จิงต่อเดือนเมื่อรวมโบนัส (÷12เดือน)",fmt(nAvg),true],
       ["รายได้ทั้งปีต่างจากบริษัทเก่า/ปัจจุบัน",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
     ]);
     $("cmpNewX").innerHTML=dl([
