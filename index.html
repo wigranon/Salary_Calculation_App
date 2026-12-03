@@ -26,19 +26,21 @@
   --accent:#d9480f;
   --accent-ink:#ffffff;
   --accent-soft:#fdeee6;
-  --link:#1971c2;  
+  --link:#1971c2;
+  --good:#2b8a3e;
+  --bad:#c0362c;
   --font:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#14181d;--surface:#1d232b;--ink:#eceff3;--muted:#9aa5b3;--line:#2e3742;
-    --accent:#ff8a4c;--accent-ink:#1a0e06;--accent-soft:#33241b;color-scheme:dark;
+    --accent:#ff8a4c;--accent-ink:#1a0e06;--accent-soft:#33241b;--good:#51cf66;--bad:#ff8787;color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#14181d;--surface:#1d232b;--ink:#eceff3;--muted:#9aa5b3;--line:#2e3742;
-  --accent:#ff8a4c;--accent-ink:#1a0e06;--accent-soft:#33241b;color-scheme:dark;
+  --accent:#ff8a4c;--accent-ink:#1a0e06;--accent-soft:#33241b;--good:#51cf66;--bad:#ff8787;color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
@@ -79,7 +81,16 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 details.mini{border:0;margin-top:-4px}
 details.mini summary{padding:8px 0;min-height:40px;font-size:.8125rem;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px}
 details.mini dl{padding:4px 0 6px}
-.good{color:#2b8a3e}.bad{color:#c0362c}
+.good{color:var(--good)}.bad{color:var(--bad)}
+.verdict{margin:0;padding:10px 12px;border-radius:10px;font-weight:600;background:var(--bg);border:1px solid currentColor}
+.verdict.up{color:var(--good)}.verdict.down{color:var(--bad)}
+.advice{font-size:.8125rem;color:var(--muted);margin:10px 0 6px}
+.tbl-wrap{overflow-x:auto}
+table.adv{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
+.adv th,.adv td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.adv th:first-child,.adv td:first-child{text-align:left}
+.adv th{color:var(--muted);font-weight:600}
+.adv td.up{color:var(--good);font-weight:600}
 .check .d{font-weight:400;color:var(--muted);font-size:.8125rem;display:block}
 .result{border-color:var(--accent);background:var(--surface)}
 .big{font-size:2.25rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -188,9 +199,15 @@ details[open] summary::after{content:"▴"}
         <input id="oldBonus" type="number" inputmode="decimal" min="0" step="0.1">
       </div>
     </div>
-    <div>
-      <label for="newBonus">โบนัสบริษัท BSY (เดือน)</label>
-      <input id="newBonus" type="number" inputmode="decimal" min="0" step="0.1">
+    <div class="row">
+      <div>
+        <label for="extra">รายได้สวัสดิการพิเศษเพิ่มเติม (บาทต่อเดือน)</label>
+        <input id="extra" type="number" inputmode="numeric" min="0" step="100">
+      </div>
+      <div>
+        <label for="newBonus">โบนัสบริษัท BSY (เดือน)</label>
+        <input id="newBonus" type="number" inputmode="decimal" min="0" step="0.1">
+      </div>
     </div>
 
     <p class="cmp-sub">เรตเงินเดือนบริษัทเดิมที่ทำอยู่</p>
@@ -201,7 +218,8 @@ details[open] summary::after{content:"▴"}
     <p class="cmp-sub">บริษัท BSY (เสนอตามฐานโครงสร้างเงินเดือนที่ระบุข้างต้น)</p>
     <dl id="cmpNew"></dl>
     <details class="mini"><summary>>ดูรายละเอียดโบนัสและรายได้ทั้งปีของ BSY</summary><dl id="cmpNewX"></dl></details>
-    <p class="note">รายได้ทั้งปี = เงินเดือน × (12 + เดือนโบนัส) แล้วหาร 12 ได้รายได้เฉลี่ยต่อเดือน โบนัสบริษัทที่สมัครคิดจากเงินเดือนสุทธิด้านบน</p>
+    <div id="cmpVerdict"></div>
+    <p class="note">รายได้ทั้งปี = เงินเดือน × (12 + เดือนโบนัส) แล้วหาร 12 ได้รายได้เฉลี่ยต่อเดือน โบนัสบริษัทที่สมัครคิดจากเงินเดือนสุทธิด้านบน ส่วนบริษัทเก่า รายได้สวัสดิการพิเศษรวมในเรตเงินเดือนและรายได้ทั้งปี แต่โบนัสคิดจากเรตเงินเดือนเดิมอย่างเดียว</p>
   </section>
 
   <details class="card" id="settings">
@@ -257,7 +275,7 @@ details[open] summary::after{content:"▴"}
   var KEY="salary-calc-v12";
   var DEFAULTS={
     positions:[{name:"Site Engineer",base:21000},{name:"Office Engineer",base:20000},{name:"Design Engineer",base:20000},{name:"Draftman&Draf-engineer",base:16000}],
-    posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:23000, oldBonus:1, newBonus:3,
+    posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:23000, oldBonus:1, extra:0, newBonus:3,
     b1:2000, b2:1000, bLic:1000, bHon:1500, rnd:100, mode:"compound"
   };
   var S=clone(DEFAULTS);
@@ -307,15 +325,18 @@ details[open] summary::after{content:"▴"}
   }
   function renderCompare(c){
     var oS=Math.max(0,num(S.oldSal,0)), oB=Math.max(0,num(S.oldBonus,0)), nB=Math.max(0,num(S.newBonus,0));
-    var oAnn=oS*(12+oB), oAvg=oAnn/12;
+    var ex=Math.max(0,num(S.extra,0));
+    var oRate=oS+ex;
+    var oAnn=oRate*12+oS*oB, oAvg=oAnn/12;
     $("cmpOld").innerHTML=dl([
-      ["เรตเงินเดือนบริษัทเดิม(บาทต่อเดือน)",fmt(oS)],
+      ["เรตเงินเดือนบริษัทเดิม(บาทต่อเดือน)"+(ex>0?" รวมสวัสดิการพิเศษ":""),fmt(oRate)],
       ["เงินเดือนจิงเมื่อรวมโบนัสแล้ว (เฉลี่ยต่อเดือน)(÷12เดือน)",fmt(oAvg),true]
     ]);
-    $("cmpOldX").innerHTML=dl([
-      ["โบนัสบริษัทเดิม"+mt(oB)+" เดือน",fmt(oS*oB)],
-      ["รวมรายได้ทั้งปีสุทธิ",fmt(oAnn)]
-    ]);
+    var oRows=[];
+    if(ex>0) oRows.push(["รายได้สวัสดิการพิเศษ "+fmt(ex)+" × 12 เดือน",fmt(ex*12)]);
+    oRows.push(["โบนัสบริษัทเดิม "+mt(oB)+" เดือน (คิดจากเรตเงินเดือนเดิมอย่างเดียว)",fmt(oS*oB)]);
+    oRows.push(["รวมรายได้ทั้งปีสุทธิ",fmt(oAnn)]);
+    $("cmpOldX").innerHTML=dl(oRows);
     var eq=oAnn/(12+nB), dEq=c.net-eq;
     var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
     $("cmpNew").innerHTML=dl([
@@ -331,6 +352,27 @@ details[open] summary::after{content:"▴"}
     $("cmpEq").innerHTML=dl([
       ["จุด B.E.P เงินเดือน เมื่อรวมโบนัส "+mt(nB)+" เดือน",fmt(eq),true]
     ]);
+    renderVerdict(oAnn,nAnn,eq,nB);
+  }
+
+  function p1(n){return (Math.round(n*10)/10).toFixed(1);}
+  function renderVerdict(oAnn,nAnn,eq,nB){
+    var d=nAnn-oAnn, pct=oAnn>0?d/oAnn*100:0, h;
+    if(Math.round(d)===0){
+      h='<p class="verdict up">รายได้ผู้สมัครเท่าเดิม 0.0%</p>';
+    }else if(d>0){
+      h='<p class="verdict up">รายได้ผู้สมัครเพิ่มจากเดิม '+p1(pct)+'%</p>';
+    }else{
+      h='<p class="verdict down">รายได้ผู้สมัครลดจากเดิม '+p1(-pct)+'%</p>'+
+        '<p class="advice">ถ้าสนใจผู้สมัคร ควรพิจารณาปรับเงินเดือนที่เสนอขึ้น ตารางนี้ปรับเพิ่มจากจุด B.E.P ('+fmt(eq)+' บาท) เมื่อรวมโบนัส '+mt(nB)+' เดือน</p>'+
+        '<div class="tbl-wrap"><table class="adv"><thead><tr><th>ปรับเพิ่ม</th><th>เงินเดือน</th><th>รายได้ทั้งปี</th><th>เทียบเดิม</th></tr></thead><tbody>';
+      [5,7,10,12,15,20].forEach(function(x){
+        var sal=Math.round(eq*(1+x/100)), ann=sal*(12+nB), up=oAnn>0?(ann-oAnn)/oAnn*100:0;
+        h+='<tr><td>+'+x+'%</td><td>'+fmt(sal)+'</td><td>'+fmt(ann)+'</td><td class="up">'+fmtS(up).charAt(0)+p1(Math.abs(up))+'%</td></tr>';
+      });
+      h+='</tbody></table></div>';
+    }
+    $("cmpVerdict").innerHTML=h;
   }
 
   function render(){
@@ -422,7 +464,7 @@ details[open] summary::after{content:"▴"}
 
   function syncInputs(){
     $("years").value=S.years; $("months").value=S.months; $("infl").value=S.infl;
-    $("oldSal").value=S.oldSal; $("oldBonus").value=S.oldBonus; $("newBonus").value=S.newBonus;
+    $("oldSal").value=S.oldSal; $("extra").value=S.extra; $("oldBonus").value=S.oldBonus; $("newBonus").value=S.newBonus;
     $("lic").checked=!!S.lic; $("hon").checked=!!S.hon; $("bHon").value=S.bHon; $("b1").value=S.b1; $("b2").value=S.b2; $("bLic").value=S.bLic; $("rnd").value=String(S.rnd);
   }
 
@@ -447,6 +489,7 @@ details[open] summary::after{content:"▴"}
     $("infl").addEventListener("input",function(e){S.infl=num(e.target.value,0);save();render();});
     $("lic").addEventListener("change",function(e){S.lic=e.target.checked;save();render();});
     $("oldSal").addEventListener("input",function(e){S.oldSal=num(e.target.value,0);save();render();});
+    $("extra").addEventListener("input",function(e){S.extra=num(e.target.value,0);save();render();});
     $("oldBonus").addEventListener("input",function(e){S.oldBonus=num(e.target.value,0);save();render();});
     $("newBonus").addEventListener("input",function(e){S.newBonus=num(e.target.value,0);save();render();});
     $("hon").addEventListener("change",function(e){S.hon=e.target.checked;save();render();});
