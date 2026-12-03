@@ -192,7 +192,7 @@ details[open] summary::after{content:"▴"}
       <input id="newBonus" type="number" inputmode="decimal" min="0" step="0.1">
     </div>
 
-    <p class="cmp-sub">เรตที่ทำอยู๋</p>
+    <p class="cmp-sub">เรตเงินเดือนบริษัทเดิมที่ทำอยู่</p>
     <dl id="cmpOld"></dl>
     <details class="mini"><summary>ดูรายละเอียดโบนัสและรายได้ทั้งปี</summary><dl id="cmpOldX"></dl></details>
     <p class="cmp-sub">อัตราเงินเดือน Break Even ขั้นต่ำที่ต้องเสนอให้เท่ากับบริษัทเก่าคือ</p>
@@ -253,7 +253,7 @@ details[open] summary::after{content:"▴"}
 
 <script>
 (function(){
-  var KEY="salary-calc-v10";
+  var KEY="salary-calc-v11";
   var DEFAULTS={
     positions:[{name:"Site Engineer",base:21000},{name:"Office Engineer",base:20000},{name:"Design Engineer",base:20000},{name:"Draftman&Draf-engineer",base:16000}],
     posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:24000, oldBonus:1.5, newBonus:3,
@@ -308,24 +308,24 @@ details[open] summary::after{content:"▴"}
     var oS=Math.max(0,num(S.oldSal,0)), oB=Math.max(0,num(S.oldBonus,0)), nB=Math.max(0,num(S.newBonus,0));
     var oAnn=oS*(12+oB), oAvg=oAnn/12;
     $("cmpOld").innerHTML=dl([
-      ["เงินเดือนบริษัทเดิม บาทต่อเดือน",fmt(oS)],
+      ["เรทเงินเดือนบริษัทเดิม(บาทต่อเดือน)",fmt(oS)],
       ["รายได้จิงต่อเดือนเมื่อรวมโบนัสแล้ว (÷12เดือน)",fmt(oAvg),true]
     ]);
     $("cmpOldX").innerHTML=dl([
-      ["โบนัส "+mt(oB)+" เดือน",fmt(oS*oB)],
-      ["รายได้ทั้งปี",fmt(oAnn)]
+      ["โบนัส เดิม"+mt(oB)+" เดือน",fmt(oS*oB)],
+      ["รวมรายได้ทั้งปีสุทธิ",fmt(oAnn)]
     ]);
     var eq=oAnn/(12+nB), dEq=c.net-eq;
     var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
     $("cmpNew").innerHTML=dl([
       ["ถ้า BSY เสนอให้ที่",fmt(c.net)],
-      ["สรุป:โครงสร้างเงินเดือนของ BSY จะ (สูง/ต่ำ) ไป",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
+      ["โดยสรุป โครงสร้างเงินเดือน BSY จะ(สูง/ต่ำ) กว่า",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
       ["รายได้จิงต่อเดือนเมื่อรวมโบนัส (÷12เดือน)",fmt(nAvg),true],
       ["รายได้ทั้งปีต่างจากบริษัทเก่า/ปัจจุบัน",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
     ]);
     $("cmpNewX").innerHTML=dl([
-      ["โบนัส "+mt(nB)+" เดือน",fmt(c.net*nB)],
-      ["รายได้ทั้งปี",fmt(nAnn)]
+      ["โบนัส BSY"+mt(nB)+" เดือน",fmt(c.net*nB)],
+      ["รวมรายได้ทั้งปีสุทธิ",fmt(nAnn)]
     ]);
     $("cmpEq").innerHTML=dl([
       ["เงินเดือนขั้นต่ำเมื่อรวมโบนัส "+mt(nB)+" เดือนของ BSY",fmt(eq),true]
