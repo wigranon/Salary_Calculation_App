@@ -87,10 +87,12 @@ details.mini dl{padding:4px 0 6px}
 .advice{font-size:.8125rem;color:var(--muted);margin:10px 0 6px}
 .tbl-wrap{overflow-x:auto}
 table.adv{width:100%;border-collapse:collapse;font-size:.8125rem;font-variant-numeric:tabular-nums}
-.adv th,.adv td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-.adv th:first-child,.adv td:first-child{text-align:left}
+.adv th,.adv td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+.adv th:first-child,.adv td:first-child{text-align:left;white-space:nowrap}
+.adv .pc{white-space:nowrap;font-size:.75rem;color:var(--muted)}
+.adv td.up .pc{color:inherit}.adv td.dn .pc{color:inherit}
 .adv th{color:var(--muted);font-weight:600}
-.adv td.up{color:var(--good);font-weight:600}
+.adv td.up{color:var(--good);font-weight:600}.adv td.dn{color:var(--bad);font-weight:600}
 .check .d{font-weight:400;color:var(--muted);font-size:.8125rem;display:block}
 .result{border-color:var(--accent);background:var(--surface)}
 .big{font-size:2.25rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
@@ -352,11 +354,11 @@ details[open] summary::after{content:"▴"}
     $("cmpEq").innerHTML=dl([
       ["จุด B.E.P เงินเดือน เมื่อรวมโบนัส "+mt(nB)+" เดือน",fmt(eq),true]
     ]);
-    renderVerdict(oAnn,nAnn,eq,nB);
+    renderVerdict(oAnn,nAnn,eq,nB,c.net);
   }
 
   function p1(n){return (Math.round(n*10)/10).toFixed(1);}
-  function renderVerdict(oAnn,nAnn,eq,nB){
+  function renderVerdict(oAnn,nAnn,eq,nB,offer){
     var d=nAnn-oAnn, pct=oAnn>0?d/oAnn*100:0, h;
     if(Math.round(d)===0){
       h='<p class="verdict up">รายได้ผู้สมัครเท่าเดิม 0.0%</p>';
@@ -364,11 +366,16 @@ details[open] summary::after{content:"▴"}
       h='<p class="verdict up">รายได้ผู้สมัครเพิ่มจากเดิม '+p1(pct)+'%</p>';
     }else{
       h='<p class="verdict down">รายได้ผู้สมัครลดจากเดิม '+p1(-pct)+'%</p>'+
-        '<p class="advice">ถ้าสนใจผู้สมัคร ควรพิจารณาปรับเงินเดือนที่เสนอขึ้น ตารางนี้ปรับเพิ่มจากจุด B.E.P ('+fmt(eq)+' บาท) เมื่อรวมโบนัส '+mt(nB)+' เดือน</p>'+
-        '<div class="tbl-wrap"><table class="adv"><thead><tr><th>ปรับเพิ่ม</th><th>เงินเดือน</th><th>รายได้ทั้งปี</th><th>เทียบเดิม</th></tr></thead><tbody>';
+        '<p class="advice">ถ้าสนใจผู้สมัคร ควรพิจารณาปรับเงินเดือนที่เสนอขึ้น ตารางนี้ปรับเพิ่มจากจุด B.E.P ('+fmt(eq)+' บาท) เมื่อรวมโบนัส '+mt(nB)+' เดือน ส่วน % ในวงเล็บหลังเงินเดือนเสนอ คือเพิ่มขึ้นจากเงินเดือนที่ BSY เสนอให้ ('+fmt(offer)+' บาท)</p>'+
+        '<div class="tbl-wrap"><table class="adv"><thead><tr><th>ปรับเพิ่ม</th><th>เงินเดือนเสนอ</th><th>รายได้ทั้งปี</th><th>ผลต่างรายได้ทั้งปีจากบริษัทเก่า</th></tr></thead><tbody>';
       [5,7,10,12,15,20].forEach(function(x){
-        var sal=Math.round(eq*(1+x/100)), ann=sal*(12+nB), up=oAnn>0?(ann-oAnn)/oAnn*100:0;
-        h+='<tr><td>+'+x+'%</td><td>'+fmt(sal)+'</td><td>'+fmt(ann)+'</td><td class="up">'+fmtS(up).charAt(0)+p1(Math.abs(up))+'%</td></tr>';
+        var sal=Math.round(eq*(1+x/100)), ann=sal*(12+nB), diff=ann-oAnn;
+        var up=oAnn>0?diff/oAnn*100:0, vs=offer>0?(sal-offer)/offer*100:0;
+        function sg(n){return (n>=0?"+":"−")+p1(Math.abs(n))+"%";}
+        h+='<tr><td>+'+x+'%</td>'+
+           '<td>'+fmt(sal)+' <span class="pc">('+sg(vs)+')</span></td>'+
+           '<td>'+fmt(ann)+'</td>'+
+           '<td class="'+(diff>=0?'up':'dn')+'">'+fmtS(diff)+' <span class="pc">('+sg(up)+')</span></td></tr>';
       });
       h+='</tbody></table></div>';
     }
