@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>คำนวณเงินเดือนผู้สมัคร</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#d9480f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="คำนวณเงินเดือน">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: single mobile column; inputs on top, sticky result card at the bottom, settings folded away. */
+:root{
+  --bg:#f3f4f1;
+  --surface:#ffffff;
+  --ink:#1b2430;
+  --muted:#5f6b7a;
+  --line:#dde1e6;
+  --accent:#d9480f;
+  --accent-ink:#ffffff;
+  --accent-soft:#fdeee6;
+  --font:"Noto Sans Thai","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14181d;--surface:#1d232b;--ink:#eceff3;--muted:#9aa5b3;--line:#2e3742;
+    --accent:#ff8a4c;--accent-ink:#1a0e06;--accent-soft:#33241b;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14181d;--surface:#1d232b;--ink:#eceff3;--muted:#9aa5b3;--line:#2e3742;
+  --accent:#ff8a4c;--accent-ink:#1a0e06;--accent-soft:#33241b;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%}
+body{padding:0 16px calc(24px + env(safe-area-inset-bottom));padding-top:env(safe-area-inset-top)}
+main{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:14px;padding-top:16px}
+h1{font-size:1.25rem;margin:0;font-weight:700;text-wrap:balance}
+.sub{margin:0;color:var(--muted);font-size:.875rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+label,.lbl{font-size:.875rem;font-weight:600;display:block;margin-bottom:6px}
+.hint{font-size:.8125rem;color:var(--muted);margin:6px 0 0}
+input[type=number],input[type=text],select{
+  width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:10px;font-variant-numeric:tabular-nums;
+}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:10px}
+.row>*{flex:1;min-width:0}
+.seg{display:grid;gap:8px}
+.seg.three{grid-template-columns:repeat(3,1fr)}
+.seg.two{grid-template-columns:repeat(2,1fr)}
+.seg button{
+  min-height:64px;padding:8px 6px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:12px;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer
+}
+.seg button .t{font-weight:600;font-size:.9375rem}
+.seg button .d{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.seg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.seg button[aria-pressed=true] .d{color:var(--ink)}
+.seg.small button{min-height:44px;flex-direction:row}
+.stepper{display:flex;gap:8px}
+.stepper input{text-align:center;font-size:1.125rem;font-weight:600}
+.stepper button{width:48px;flex:none;min-height:48px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;font-size:1.25rem;cursor:pointer}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;font-weight:600;font-size:.9375rem;min-width:0}
+.check input{width:24px;height:24px;accent-color:var(--accent);flex:none;margin:0}
+.cmp-h{font-size:1rem;font-weight:700;margin:0}
+.cmp-sub{font-size:.875rem;font-weight:700;margin:4px 0 0;color:var(--accent)}
+details.mini{border:0;margin-top:-4px}
+details.mini summary{padding:8px 0;min-height:40px;font-size:.8125rem;font-weight:600;color:var(--accent)}
+details.mini dl{padding:4px 0 6px}
+.good{color:#2b8a3e}.bad{color:#c0362c}
+.check .d{font-weight:400;color:var(--muted);font-size:.8125rem;display:block}
+.result{border-color:var(--accent);background:var(--surface)}
+.big{font-size:2.25rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.big small{font-size:1rem;font-weight:500;color:var(--muted);margin-left:6px}
+.res-top{display:flex;flex-direction:column;gap:2px}
+.res-top .k{font-size:.875rem;color:var(--muted);font-weight:600}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:.9375rem}
+dt{color:var(--muted)}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+dl .sep{grid-column:1/-1;border-top:1px dashed var(--line);margin:2px 0}
+dl .tot{font-weight:700;color:var(--ink)}
+.note{font-size:.8125rem;color:var(--muted);background:var(--bg);border-radius:10px;padding:10px 12px;margin:0}
+details.card{padding:0;gap:0}
+summary{padding:16px;font-weight:600;cursor:pointer;min-height:52px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▾";color:var(--muted)}
+details[open] summary::after{content:"▴"}
+.set-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:16px}
+.pos-row{display:grid;grid-template-columns:1fr 112px 44px;gap:8px;align-items:center}
+.pos-row button,.btn{min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.btn{padding:0 14px;font-weight:600}
+.btn.danger{color:#c0362c}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cols>div{min-width:0}
+@media (prefers-reduced-motion:no-preference){.big{transition:opacity .15s}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>คำนวณเงินเดือนผู้สมัคร</h1>
+    <p class="sub">เลือกกลุ่มมหาวิทยาลัยและอายุงาน ระบบปรับตามอัตราเงินเฟ้อให้</p>
+  </header>
+
+  <section class="card" aria-label="ข้อมูลผู้สมัคร">
+    <div>
+      <label for="infl">อัตราเงินเฟ้อต่อปี (%)</label>
+      <input id="infl" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="5">
+    </div>
+    <div>
+      <label for="pos">ตำแหน่ง</label>
+      <select id="pos"></select>
+      <p class="hint" id="posHint"></p>
+    </div>
+
+    <div>
+      <span class="lbl" id="tierLbl">กลุ่มมหาวิทยาลัย</span>
+      <div class="seg three" role="group" aria-labelledby="tierLbl" id="tierSeg"></div>
+    </div>
+
+    <div class="checks">
+    <label class="check" for="lic">
+      <input id="lic" type="checkbox">
+      <span>มีใบกว.<span class="d" id="licHint">บวกเพิ่มจากเงินเดือนสุทธิ</span></span>
+    </label>
+
+    <label class="check" for="hon">
+      <input id="hon" type="checkbox">
+      <span>จบเกียรตินิยม<span class="d" id="honHint">บวกเพิ่มจากเงินเดือนสุทธิ</span></span>
+    </label>
+    </div>
+
+    <div>
+      <span class="lbl">อายุงาน</span>
+      <div class="row">
+        <div>
+          <div class="stepper">
+            <button type="button" id="yMinus" aria-label="ลดจำนวนปี">−</button>
+            <input id="years" type="number" inputmode="numeric" min="0" max="50" step="1" value="0" aria-label="ปี">
+            <button type="button" id="yPlus" aria-label="เพิ่มจำนวนปี">+</button>
+          </div>
+          <p class="hint" style="text-align:center">ปี</p>
+        </div>
+        <div>
+          <div class="stepper">
+            <button type="button" id="mMinus" aria-label="ลดจำนวนเดือน">−</button>
+            <input id="months" type="number" inputmode="numeric" min="0" max="11" step="1" value="0" aria-label="เดือน">
+            <button type="button" id="mPlus" aria-label="เพิ่มจำนวนเดือน">+</button>
+          </div>
+          <p class="hint" style="text-align:center">เดือน (0–11)</p>
+        </div>
+      </div>
+    </div>
+
+
+  </section>
+
+  <section class="card result" aria-live="polite" aria-label="ผลการคำนวณ">
+    <div class="res-top">
+      <span class="k">เงินเดือนที่ควรได้</span>
+      <div class="big"><span id="net">0</span><small>บาท/เดือน</small></div>
+    </div>
+    <dl id="bd"></dl>
+    <p class="note" id="note"></p>
+  </section>
+
+  <section class="card" aria-label="เทียบกับบริษัทเก่า/ปัจจุบัน">
+    <h2 class="cmp-h">เทียบกับบริษัทเก่า/ปัจจุบัน</h2>
+    <div class="row">
+      <div>
+        <label for="oldSal">เงินเดือนบริษัทเก่า/ปัจจุบัน (บาท)</label>
+        <input id="oldSal" type="number" inputmode="numeric" min="0" step="500">
+      </div>
+      <div>
+        <label for="oldBonus">โบนัสบริษัทเก่า/ปัจจุบัน (เดือน)</label>
+        <input id="oldBonus" type="number" inputmode="decimal" min="0" step="0.1">
+      </div>
+    </div>
+    <div>
+      <label for="newBonus">โบนัสบริษัทที่สมัคร (เดือน)</label>
+      <input id="newBonus" type="number" inputmode="decimal" min="0" step="0.1">
+    </div>
+
+    <p class="cmp-sub">เรตเงินเดือนบริษัทเก่า/ปัจจุบัน</p>
+    <dl id="cmpOld"></dl>
+    <details class="mini"><summary>ดูรายละเอียดโบนัสและรายได้ทั้งปี</summary><dl id="cmpOldX"></dl></details>
+    <p class="cmp-sub">อัตราเงินเดือน Break Even ขั้นต่ำที่ต้องเสนอให้เท่ากับบริษัทเก่าคือ</p>
+    <dl id="cmpEq"></dl>
+    <p class="cmp-sub">บริษัท BSY (ตามเงินเดือนที่ระบุข้างต้น)</p>
+    <dl id="cmpNew"></dl>
+    <details class="mini"><summary>ดูรายละเอียดโบนัสและรายได้ทั้งปี</summary><dl id="cmpNewX"></dl></details>
+    <p class="note">รายได้ทั้งปี = เงินเดือน × (12 + เดือนโบนัส) แล้วหาร 12 ได้รายได้เฉลี่ยต่อเดือน โบนัสบริษัทที่สมัครคิดจากเงินเดือนสุทธิด้านบน</p>
+  </section>
+
+  <details class="card" id="settings">
+    <summary>ตั้งค่า</summary>
+    <div class="set-body">
+      <div>
+        <span class="lbl">ตำแหน่งและฐานเงินเดือน (กลุ่ม non tier)</span>
+        <div id="posList" style="display:flex;flex-direction:column;gap:8px"></div>
+        <button type="button" class="btn" id="addPos" style="margin-top:10px;width:100%">+ เพิ่มตำแหน่ง</button>
+      </div>
+
+      <div class="cols">
+        <div>
+          <label for="b1">Top tier บวกเพิ่ม (บาท)</label>
+          <input id="b1" type="number" inputmode="numeric" step="100" min="0">
+        </div>
+        <div>
+          <label for="b2">Second tier บวกเพิ่ม (บาท)</label>
+          <input id="b2" type="number" inputmode="numeric" step="100" min="0">
+        </div>
+        <div>
+          <label for="bLic">ใบกว. บวกเพิ่ม (บาท)</label>
+          <input id="bLic" type="number" inputmode="numeric" step="100" min="0">
+        </div>
+        <div>
+          <label for="bHon">เกียรตินิยม บวกเพิ่ม (บาท)</label>
+          <input id="bHon" type="number" inputmode="numeric" step="100" min="0">
+        </div>
+        <div>
+          <label for="rnd">ปัดเศษเงินเดือน</label>
+          <select id="rnd">
+            <option value="1">ไม่ปัด (เป็นบาท)</option>
+            <option value="10">ปัดเป็น 10 บาท</option>
+            <option value="100">ปัดเป็น 100 บาท</option>
+            <option value="500">ปัดเป็น 500 บาท</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <span class="lbl" id="modeLbl">วิธีคิดเงินเฟ้อ</span>
+        <div class="seg two small" role="group" aria-labelledby="modeLbl" id="modeSeg"></div>
+        <p class="hint">ทบต้น: แต่ละปีปรับจากเงินเดือนปีก่อน ไม่ทบต้น: บวกอัตราเดิมต่อปีจากฐานเริ่มต้น</p>
+      </div>
+
+      <button type="button" class="btn danger" id="reset">คืนค่าเริ่มต้นทั้งหมด</button>
+    </div>
+  </details>
+</main>
+
+<script>
+(function(){
+  var KEY="salary-calc-v1";
+  var DEFAULTS={
+    positions:[{name:"Site Engineer",base:19000}],
+    posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:24000, oldBonus:1.5, newBonus:3,
+    b1:2000, b2:1000, bLic:1000, bHon:1500, rnd:1, mode:"compound"
+  };
+  var S=clone(DEFAULTS);
+
+  function clone(o){return JSON.parse(JSON.stringify(o));}
+  function load(){
+    try{
+      var raw=localStorage.getItem(KEY);
+      if(raw){var o=JSON.parse(raw); if(o&&o.positions&&o.positions.length){S=Object.assign(clone(DEFAULTS),o);S.positions.forEach(function(p){if(p.name==="Site Engineer"&&p.base===20000)p.base=19000;});}}
+    }catch(e){}
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+  function $(id){return document.getElementById(id);}
+  function num(v,d){var n=parseFloat(v);return isFinite(n)?n:d;}
+  function fmt(n){return Math.round(n).toLocaleString("th-TH");}
+  function fmtS(n){return (n>=0?"+":"−")+Math.abs(Math.round(n)).toLocaleString("th-TH");}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+
+  function tierBonus(t){return t===1?S.b1:(t===2?S.b2:0);}
+  var TIER_NAME={1:"Top tier",2:"Second tier",3:"Non tier"};
+
+  function compute(){
+    var pos=S.positions[Math.min(S.posIdx,S.positions.length-1)];
+    var base=num(pos.base,0);
+    var bonus=tierBonus(S.tier);
+    var start=base+bonus;
+    var years=Math.max(0,Math.floor(num(S.years,0)));
+    var months=Math.min(11,Math.max(0,Math.floor(num(S.months,0))));
+    var r=Math.max(0,num(S.infl,0))/100;
+    var half=months>=6?1:0;
+    var factor;
+    if(S.mode==="simple"){factor=1+r*years+(r/2)*half;}
+    else{factor=Math.pow(1+r,years)*(1+(r/2)*half);}
+    var grown=start*factor;
+    var step=S.rnd||1;
+    var rounded=Math.round(grown/step)*step;
+    var lic=S.lic?num(S.bLic,0):0;
+    var hon=S.hon?num(S.bHon,0):0;
+    return {pos:pos,base:base,bonus:bonus,start:start,years:years,months:months,r:r,half:half,factor:factor,grown:grown,rounded:rounded,lic:lic,hon:hon,net:rounded+lic+hon};
+  }
+
+  function mt(n){return (Math.round(n*100)/100).toString();}
+  function dl(rows){
+    return rows.map(function(r){
+      return '<dt'+(r[2]?' class="tot"':'')+'>'+r[0]+'</dt><dd'+(r[2]?' class="tot"':'')+'>'+r[1]+'</dd>';
+    }).join("");
+  }
+  function renderCompare(c){
+    var oS=Math.max(0,num(S.oldSal,0)), oB=Math.max(0,num(S.oldBonus,0)), nB=Math.max(0,num(S.newBonus,0));
+    var oAnn=oS*(12+oB), oAvg=oAnn/12;
+    $("cmpOld").innerHTML=dl([
+      ["เงินเดือนบริษัทเก่า",fmt(oS)],
+      ["เฉลี่ยต่อเดือนเมื่อรวมโบนัส (÷12)",fmt(oAvg),true]
+    ]);
+    $("cmpOldX").innerHTML=dl([
+      ["โบนัส "+mt(oB)+" เดือน",fmt(oS*oB)],
+      ["รายได้ทั้งปี",fmt(oAnn)]
+    ]);
+    var eq=oAnn/(12+nB), dEq=c.net-eq;
+    var nAnn=c.net*(12+nB), nAvg=nAnn/12, dAnn=nAnn-oAnn;
+    $("cmpNew").innerHTML=dl([
+      ["เงินเดือนที่ BSY เสนอให้",fmt(c.net)],
+      ["โครงสร้างเงินเดือน BSY ที่ระบุ (สูง/ต่ำ) ไปเท่าไร",'<span class="'+(dEq>=0?'good':'bad')+'">'+fmtS(dEq)+'</span>'],
+      ["เฉลี่ยต่อเดือนเมื่อรวมโบนัส (÷12)",fmt(nAvg),true],
+      ["รายได้ทั้งปีต่างจากบริษัทเก่า/ปัจจุบัน",'<span class="'+(dAnn>=0?'good':'bad')+'">'+fmtS(dAnn)+'</span>']
+    ]);
+    $("cmpNewX").innerHTML=dl([
+      ["โบนัส "+mt(nB)+" เดือน",fmt(c.net*nB)],
+      ["รายได้ทั้งปี",fmt(nAnn)]
+    ]);
+    $("cmpEq").innerHTML=dl([
+      ["เงินเดือนขั้นต่ำเมื่อรวมโบนัส "+mt(nB)+" เดือนของ BSY",fmt(eq),true]
+    ]);
+  }
+
+  function render(){
+    var c=compute();
+    $("net").textContent=fmt(c.net);
+    renderCompare(c);
+    var rp=(c.r*100); var rpTxt=(Math.round(rp*100)/100).toString();
+    var rows=[];
+    rows.push(["ฐานเงินเดือน "+esc(c.pos.name)+" (non tier)",fmt(c.base)]);
+    rows.push(["กลุ่ม "+TIER_NAME[S.tier],fmtS(c.bonus)]);
+    rows.push(["ฐานหลังบวกกลุ่มมหาวิทยาลัย",fmt(c.start)]);
+    rows.push(["sep"]);
+    var yTxt=c.years+" ปี × "+rpTxt+"%";
+    if(c.half) yTxt+=" + 1 ปี × "+(Math.round(rp/2*100)/100)+"%";
+    rows.push(["ปรับตามอายุงาน ("+yTxt+")",fmtS(c.grown-c.start)]);
+    if(c.rounded!==Math.round(c.grown)) rows.push(["ปัดเศษ",fmtS(c.rounded-c.grown)]);
+    if(S.lic) rows.push(["ใบกว.",fmtS(c.lic)]);
+    if(S.hon) rows.push(["จบเกียรตินิยม",fmtS(c.hon)]);
+    rows.push(["sep"]);
+    rows.push(["เงินเดือนสุทธิ",fmt(c.net)]);
+    var html="";
+    rows.forEach(function(r,i){
+      if(r[0]==="sep"){html+='<div class="sep"></div>';return;}
+      var last=i===rows.length-1;
+      html+='<dt'+(last?' class="tot"':'')+'>'+r[0]+'</dt><dd'+(last?' class="tot"':'')+'>'+r[1]+'</dd>';
+    });
+    $("bd").innerHTML=html;
+
+    var n;
+    if(c.months===0) n="อายุงาน "+c.years+" ปี";
+    else n="อายุงาน "+c.years+" ปี "+c.months+" เดือน";
+    if(c.half) n+=" เศษ "+c.months+" เดือน ถึงครึ่งปี จึงปรับเพิ่มอีกครึ่งหนึ่งของอัตราเงินเฟ้อ";
+    else if(c.months>0) n+=" เศษ "+c.months+" เดือน ไม่ถึงครึ่งปี จึงไม่ปรับเพิ่ม";
+    n+=" · "+(S.mode==="simple"?"ไม่ทบต้น":"ทบต้น");
+    $("note").textContent=n;
+    $("posHint").textContent="ฐานเงินเดือน non tier: "+fmt(c.base)+" บาท";
+    $("licHint").textContent="บวก "+fmt(num(S.bLic,0))+" บาท ในเงินเดือนสุทธิ";
+    $("honHint").textContent="บวก "+fmt(num(S.bHon,0))+" บาท ในเงินเดือนสุทธิ";
+  }
+
+  function renderPositionSelect(){
+    var sel=$("pos"); sel.innerHTML="";
+    S.positions.forEach(function(p,i){
+      var o=document.createElement("option"); o.value=i; o.textContent=p.name||("ตำแหน่ง "+(i+1)); sel.appendChild(o);
+    });
+    if(S.posIdx>=S.positions.length) S.posIdx=0;
+    sel.value=S.posIdx;
+  }
+
+  function renderPosList(){
+    var box=$("posList"); box.innerHTML="";
+    S.positions.forEach(function(p,i){
+      var row=document.createElement("div"); row.className="pos-row";
+      row.innerHTML='<input type="text" id="pn'+i+'" aria-label="ชื่อตำแหน่ง" value="'+esc(p.name)+'">'+
+        '<input type="number" inputmode="numeric" step="500" min="0" id="pb'+i+'" aria-label="ฐานเงินเดือน" value="'+num(p.base,0)+'">'+
+        '<button type="button" aria-label="ลบตำแหน่ง" data-del="'+i+'"'+(S.positions.length<2?' disabled':'')+'>✕</button>';
+      box.appendChild(row);
+      row.querySelector("#pn"+i).addEventListener("input",function(e){S.positions[i].name=e.target.value;save();var s=$("pos").options[i];if(s)s.textContent=e.target.value||("ตำแหน่ง "+(i+1));render();});
+      row.querySelector("#pb"+i).addEventListener("input",function(e){S.positions[i].base=num(e.target.value,0);save();render();});
+      row.querySelector("[data-del]").addEventListener("click",function(){
+        if(S.positions.length<2)return;
+        S.positions.splice(i,1); if(S.posIdx>=S.positions.length)S.posIdx=0;
+        save(); renderPositionSelect(); renderPosList(); render();
+      });
+    });
+  }
+
+  function renderTier(){
+    var seg=$("tierSeg"); seg.innerHTML="";
+    [1,2,3].forEach(function(t){
+      var b=document.createElement("button"); b.type="button";
+      b.setAttribute("aria-pressed",S.tier===t?"true":"false");
+      b.innerHTML='<span class="t">'+TIER_NAME[t]+'</span><span class="d">'+(t===3?"ฐาน":fmtS(tierBonus(t)))+'</span>';
+      b.addEventListener("click",function(){S.tier=t;save();renderTier();render();});
+      seg.appendChild(b);
+    });
+  }
+
+  function renderMode(){
+    var seg=$("modeSeg"); seg.innerHTML="";
+    [["compound","ทบต้น"],["simple","ไม่ทบต้น"]].forEach(function(m){
+      var b=document.createElement("button"); b.type="button";
+      b.setAttribute("aria-pressed",S.mode===m[0]?"true":"false");
+      b.innerHTML='<span class="t">'+m[1]+'</span>';
+      b.addEventListener("click",function(){S.mode=m[0];save();renderMode();render();});
+      seg.appendChild(b);
+    });
+  }
+
+  function syncInputs(){
+    $("years").value=S.years; $("months").value=S.months; $("infl").value=S.infl;
+    $("oldSal").value=S.oldSal; $("oldBonus").value=S.oldBonus; $("newBonus").value=S.newBonus;
+    $("lic").checked=!!S.lic; $("hon").checked=!!S.hon; $("bHon").value=S.bHon; $("b1").value=S.b1; $("b2").value=S.b2; $("bLic").value=S.bLic; $("rnd").value=String(S.rnd);
+  }
+
+  function clampYM(){
+    S.years=Math.min(50,Math.max(0,Math.floor(num(S.years,0))));
+    S.months=Math.min(11,Math.max(0,Math.floor(num(S.months,0))));
+  }
+
+  function init(){
+    load(); clampYM();
+    renderPositionSelect(); renderPosList(); renderTier(); renderMode(); syncInputs(); render();
+
+    $("pos").addEventListener("change",function(e){S.posIdx=parseInt(e.target.value,10)||0;save();render();});
+    $("years").addEventListener("input",function(e){S.years=num(e.target.value,0);save();render();});
+    $("years").addEventListener("blur",function(){clampYM();$("years").value=S.years;save();render();});
+    $("months").addEventListener("input",function(e){S.months=num(e.target.value,0);save();render();});
+    $("months").addEventListener("blur",function(){clampYM();$("months").value=S.months;save();render();});
+    $("yMinus").addEventListener("click",function(){S.years=Math.max(0,S.years-1);$("years").value=S.years;save();render();});
+    $("yPlus").addEventListener("click",function(){S.years=Math.min(50,S.years+1);$("years").value=S.years;save();render();});
+    $("mMinus").addEventListener("click",function(){S.months=Math.max(0,S.months-1);$("months").value=S.months;save();render();});
+    $("mPlus").addEventListener("click",function(){S.months=Math.min(11,S.months+1);$("months").value=S.months;save();render();});
+    $("infl").addEventListener("input",function(e){S.infl=num(e.target.value,0);save();render();});
+    $("lic").addEventListener("change",function(e){S.lic=e.target.checked;save();render();});
+    $("oldSal").addEventListener("input",function(e){S.oldSal=num(e.target.value,0);save();render();});
+    $("oldBonus").addEventListener("input",function(e){S.oldBonus=num(e.target.value,0);save();render();});
+    $("newBonus").addEventListener("input",function(e){S.newBonus=num(e.target.value,0);save();render();});
+    $("hon").addEventListener("change",function(e){S.hon=e.target.checked;save();render();});
+    $("bHon").addEventListener("input",function(e){S.bHon=num(e.target.value,0);save();render();});
+    $("b1").addEventListener("input",function(e){S.b1=num(e.target.value,0);save();renderTier();render();});
+    $("b2").addEventListener("input",function(e){S.b2=num(e.target.value,0);save();renderTier();render();});
+    $("bLic").addEventListener("input",function(e){S.bLic=num(e.target.value,0);save();render();});
+    $("rnd").addEventListener("change",function(e){S.rnd=parseInt(e.target.value,10)||1;save();render();});
+    $("addPos").addEventListener("click",function(){
+      S.positions.push({name:"ตำแหน่งใหม่",base:20000});
+      save(); renderPositionSelect(); renderPosList(); render();
+      var i=S.positions.length-1; var el=$("pn"+i); if(el){el.focus();el.select();}
+    });
+    $("reset").addEventListener("click",function(){
+      S=clone(DEFAULTS); save(); renderPositionSelect(); renderPosList(); renderTier(); renderMode(); syncInputs(); render();
+    });
+  }
+  init();
+})();
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}
+</script>
+</body>
+</html>
