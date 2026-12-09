@@ -1,4 +1,4 @@
-const CACHE = "salary-calc-v14";
+const CACHE = "salary-calc-v15";
 const CORE = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
