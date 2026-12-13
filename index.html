@@ -332,7 +332,7 @@ details[open] summary::after{content:"▴"}
     positions:[{name:"Site Engineer",base:19000},{name:"Office Engineer/Architect",base:20000},{name:"Design Engineer",base:20000},{name:"Draft-engineer(BIM)",base:18500},{name:"Draftman(ปวช)",base:17000}],
     posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:23000, oldBonus:1, extra:0, newBonus:3,
     b1:2000, b2:1000, bLic:1000, bHon:1500, rnd:100, mode:"compound",
-    jobs:[0,1,2,3,4].map(function(){return {on:true,name:"",sm:"",sy:"",em:"",ey:"",now:false};})
+    jobs:[0,1,2,3,4].map(function(){return {on:true,name:"",sm:"",sy:"25",em:"",ey:"25",now:false};})
   };
   var S=clone(DEFAULTS);
 
@@ -577,30 +577,34 @@ details[open] summary::after{content:"▴"}
     $("jtNote").textContent=union+" เดือน"+(sum>union?" · มีช่วงที่ซ้อนกัน นับเดือนที่ซ้ำเพียงครั้งเดียว":"");
     J._union=union;
   }
+  function toEnd(e){var el=e.target;setTimeout(function(){try{var n=el.value.length;el.setSelectionRange(n,n);}catch(x){}},0);}
   function renderJobs(){
     var box=$("jobsList"); box.innerHTML="";
     var mopt='<option value="">เดือน</option>'+MON.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>';}).join("");
     J.forEach(function(j,i){
+      if(!j.sy) j.sy="25"; if(!j.ey) j.ey="25";
       var d=document.createElement("div"); d.className="job"; d.id="jb"+i;
       d.innerHTML='<div class="jn"><input type="checkbox" class="jc" aria-label="นับช่วงนี้"'+(j.on?' checked':'')+'>'+
         '<input type="text" class="jt" placeholder="ชื่อบริษัท/หมายเหตุ (ไม่บังคับ)" aria-label="ชื่อบริษัท" value="'+esc(j.name)+'">'+
         '<button type="button" class="jdel" aria-label="ลบช่วงนี้"'+(J.length<2?' disabled':'')+'>✕</button></div>'+
         '<div class="jd"><select class="sm" aria-label="เดือนที่เริ่ม">'+mopt+'</select>'+
-        '<input type="number" inputmode="numeric" class="sy" placeholder="ปี พ.ศ." aria-label="ปีที่เริ่ม (พ.ศ.)" value="'+esc(j.sy)+'">'+
+        '<input type="text" inputmode="numeric" maxlength="4" class="sy" placeholder="ปี พ.ศ." aria-label="ปีที่เริ่ม (พ.ศ.)" value="'+esc(j.sy)+'">'+
         '<span>ถึง</span><select class="em" aria-label="เดือนที่สิ้นสุด">'+mopt+'</select>'+
-        '<input type="number" inputmode="numeric" class="ey" placeholder="ปี พ.ศ." aria-label="ปีที่สิ้นสุด (พ.ศ.)" value="'+esc(j.ey)+'"></div>'+
+        '<input type="text" inputmode="numeric" maxlength="4" class="ey" placeholder="ปี พ.ศ." aria-label="ปีที่สิ้นสุด (พ.ศ.)" value="'+esc(j.ey)+'"></div>'+
         '<div class="jf"><label class="jnow"><input type="checkbox" class="jnc"'+(j.now?' checked':'')+'>ยังทำอยู่ (ถึงปัจจุบัน)</label><span class="jr" id="jr'+i+'"></span></div>';
       box.appendChild(d);
       var sm=d.querySelector(".sm"), em=d.querySelector(".em"), sy=d.querySelector(".sy"), ey=d.querySelector(".ey");
       sm.value=j.sm; em.value=j.em;
-      function lockEnd(){em.disabled=ey.disabled=!!j.now; if(j.now){var n=nowPoint();em.value=n.m;ey.value=n.y;}else{em.value=j.em;ey.value=j.ey;}}
+      function lockEnd(){em.disabled=ey.disabled=!!j.now; if(j.now){var n=nowPoint();em.value=n.m;ey.value=n.y;}else{if(!j.ey)j.ey="25";em.value=j.em;ey.value=j.ey;}}
       lockEnd();
       d.querySelector(".jc").addEventListener("change",function(e){j.on=e.target.checked;updateJobs();});
       d.querySelector(".jt").addEventListener("input",function(e){j.name=e.target.value;});
       sm.addEventListener("change",function(e){j.sm=e.target.value;updateJobs();});
-      sy.addEventListener("input",function(e){j.sy=e.target.value;updateJobs();});
+      sy.addEventListener("input",function(e){e.target.value=e.target.value.replace(/\D/g,"");j.sy=e.target.value;updateJobs();});
+      sy.addEventListener("focus",toEnd);
       em.addEventListener("change",function(e){j.em=e.target.value;updateJobs();});
-      ey.addEventListener("input",function(e){j.ey=e.target.value;updateJobs();});
+      ey.addEventListener("input",function(e){e.target.value=e.target.value.replace(/\D/g,"");j.ey=e.target.value;updateJobs();});
+      ey.addEventListener("focus",toEnd);
       d.querySelector(".jnc").addEventListener("change",function(e){j.now=e.target.checked;lockEnd();updateJobs();});
       d.querySelector(".jdel").addEventListener("click",function(){if(J.length<2)return;J.splice(i,1);renderJobs();});
     });
@@ -608,6 +612,7 @@ details[open] summary::after{content:"▴"}
   }
   function openJobs(){
     J=clone(S.jobs&&S.jobs.length?S.jobs:DEFAULTS.jobs);
+    J.forEach(function(j){if(!j.sy)j.sy="25"; if(!j.ey)j.ey="25";});
     renderJobs(); $("jobsModal").hidden=false; document.body.style.overflow="hidden";
   }
   function closeJobs(){$("jobsModal").hidden=true; document.body.style.overflow="";}
@@ -648,7 +653,7 @@ details[open] summary::after{content:"▴"}
     $("jobsApply").addEventListener("click",applyJobs);
     $("jobsModal").addEventListener("click",function(e){if(e.target===$("jobsModal"))closeJobs();});
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("jobsModal").hidden)closeJobs();});
-    $("addJob").addEventListener("click",function(){J.push({on:true,name:"",sm:"",sy:"",em:"",ey:"",now:false});renderJobs();});
+    $("addJob").addEventListener("click",function(){J.push({on:true,name:"",sm:"",sy:"25",em:"",ey:"25",now:false});renderJobs();});
     $("addPos").addEventListener("click",function(){
       S.positions.push({name:"ตำแหน่งใหม่",base:20000});
       save(); renderPositionSelect(); renderPosList(); render();
