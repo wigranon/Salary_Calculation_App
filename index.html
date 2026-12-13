@@ -142,7 +142,16 @@ details[open] summary::after{content:"▴"}
 .jtotal .tt{font-size:.8125rem;color:var(--accent);font-weight:600}
 .jtotal .tv{font-size:1.25rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .jtotal .tw{font-size:.75rem;color:var(--muted);margin:4px 0 0}
-.sheet-f{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.sheet-f{display:grid;grid-template-columns:auto auto 1fr;gap:8px}
+.sheet-f .btn{padding:0 10px;font-size:.875rem;white-space:nowrap}
+.sheet-h h2{flex:1;min-width:0}
+.sm-btn{min-height:36px;padding:0 10px;font-size:.8125rem;flex:none}
+.sheet.compact .job{display:grid;grid-template-columns:22px 1fr;column-gap:8px;row-gap:0;align-items:center}
+.sheet.compact .jn{display:contents}
+.sheet.compact .jt,.sheet.compact .jdel{display:none}
+.sheet.compact .jc{grid-column:1;grid-row:1/3}
+.sheet.compact .jd{grid-column:2;grid-row:1}
+.sheet.compact .jf{grid-column:2;grid-row:2}
 .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.big{transition:opacity .15s}}
 </style>
@@ -306,9 +315,10 @@ details[open] summary::after{content:"▴"}
 </main>
 
 <div class="modal" id="jobsModal" hidden>
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jobsTitle">
+  <div class="sheet" id="jobsSheet" role="dialog" aria-modal="true" aria-labelledby="jobsTitle">
     <div class="sheet-h">
       <h2 id="jobsTitle">คำนวณอายุงานจากช่วงเวลา</h2>
+      <button type="button" class="btn sm-btn" id="jobsCompact" aria-pressed="false">ซ่อนชื่อ</button>
       <button type="button" class="x-btn" id="jobsX" aria-label="ปิด">✕</button>
     </div>
     <p class="hint" style="margin:0">ติ๊กเฉพาะช่วงที่เกี่ยวข้องกับงานที่สมัคร ช่วงที่ไม่ติ๊กจะไม่ถูกนับรวม กรอกปีเป็น พ.ศ.</p>
@@ -320,6 +330,7 @@ details[open] summary::after{content:"▴"}
     </div>
     <div class="sheet-f">
       <button type="button" class="btn" id="jobsCancel">ยกเลิก</button>
+      <button type="button" class="btn" id="jobsClear">ล้างข้อความ</button>
       <button type="button" class="btn pri" id="jobsApply">ใช้ค่านี้ในอายุงาน</button>
     </div>
   </div>
@@ -613,8 +624,14 @@ details[open] summary::after{content:"▴"}
   function openJobs(){
     J=clone(S.jobs&&S.jobs.length?S.jobs:DEFAULTS.jobs);
     J.forEach(function(j){if(!j.sy)j.sy="25"; if(!j.ey)j.ey="25";});
-    renderJobs(); $("jobsModal").hidden=false; document.body.style.overflow="hidden";
+    setCompact(S.jobsCompact); renderJobs(); $("jobsModal").hidden=false; document.body.style.overflow="hidden";
   }
+  function setCompact(on){
+    S.jobsCompact=!!on; save();
+    $("jobsSheet").classList.toggle("compact",!!on);
+    var b=$("jobsCompact"); b.textContent=on?"แสดงชื่อ":"ซ่อนชื่อ"; b.setAttribute("aria-pressed",on?"true":"false");
+  }
+  function clearJobs(){J=clone(DEFAULTS.jobs); renderJobs();}
   function closeJobs(){$("jobsModal").hidden=true; document.body.style.overflow="";}
   function applyJobs(){
     var t=J._union||0;
@@ -651,6 +668,8 @@ details[open] summary::after{content:"▴"}
     $("jobsX").addEventListener("click",closeJobs);
     $("jobsCancel").addEventListener("click",closeJobs);
     $("jobsApply").addEventListener("click",applyJobs);
+    $("jobsClear").addEventListener("click",clearJobs);
+    $("jobsCompact").addEventListener("click",function(){setCompact(!S.jobsCompact);});
     $("jobsModal").addEventListener("click",function(e){if(e.target===$("jobsModal"))closeJobs();});
     document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("jobsModal").hidden)closeJobs();});
     $("addJob").addEventListener("click",function(){J.push({on:true,name:"",sm:"",sy:"25",em:"",ey:"25",now:false});renderJobs();});
