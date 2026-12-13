@@ -117,6 +117,33 @@ details[open] summary::after{content:"▴"}
 .btn.danger{color:#c0362c}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cols>div{min-width:0}
+.jobs-btn{width:100%;min-height:48px;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:12px;z-index:50}
+.modal[hidden]{display:none}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:14px;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.sheet-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet-h h2{margin:0;font-size:1rem;font-weight:700}
+.x-btn{width:40px;min-height:40px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:1.25rem;cursor:pointer}
+.job{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px}
+.job.off{opacity:.6}
+.jn{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.jn input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
+.jn input[type=text],.jd input,.jd select{min-height:36px;height:36px;padding:0 6px;font-size:.8125rem;background:var(--surface)}
+.jn button{width:36px;min-height:36px;flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:inherit;cursor:pointer}
+.jd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:center}
+.jd span{font-size:.75rem;color:var(--muted)}
+.jf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:.8125rem}
+.jnow{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:400;color:var(--muted);cursor:pointer}
+.jnow input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.jr{font-weight:600;text-align:right}
+.jr.warn{color:var(--bad)}.jr.mute{color:var(--muted);font-weight:400}
+.jtotal{background:var(--accent-soft);border-radius:10px;padding:12px}
+.jtotal .row2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.jtotal .tt{font-size:.8125rem;color:var(--accent);font-weight:600}
+.jtotal .tv{font-size:1.25rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.jtotal .tw{font-size:.75rem;color:var(--muted);margin:4px 0 0}
+.sheet-f{display:grid;grid-template-columns:1fr 1.4fr;gap:8px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.big{transition:opacity .15s}}
 </style>
 </head>
@@ -128,9 +155,15 @@ details[open] summary::after{content:"▴"}
   </header>
 
   <section class="card" aria-label="ข้อมูลผู้สมัคร">
-    <div>
-      <label for="infl">อัตราเงินเฟ้อต่อปี (%)</label>
-      <input id="infl" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="5">
+    <div class="row">
+      <div>
+        <label for="infl">อัตราเงินเฟ้อต่อปี (%)</label>
+        <input id="infl" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="5">
+      </div>
+      <div>
+        <span class="lbl" aria-hidden="true">&nbsp;</span>
+        <button type="button" class="btn jobs-btn" id="openJobs">คำนวณอายุงาน</button>
+      </div>
     </div>
     <div>
       <label for="pos">ตำแหน่ง</label>
@@ -272,13 +305,34 @@ details[open] summary::after{content:"▴"}
   </details>
 </main>
 
+<div class="modal" id="jobsModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jobsTitle">
+    <div class="sheet-h">
+      <h2 id="jobsTitle">คำนวณอายุงานจากช่วงเวลา</h2>
+      <button type="button" class="x-btn" id="jobsX" aria-label="ปิด">✕</button>
+    </div>
+    <p class="hint" style="margin:0">ติ๊กเฉพาะช่วงที่เกี่ยวข้องกับงานที่สมัคร ช่วงที่ไม่ติ๊กจะไม่ถูกนับรวม กรอกปีเป็น พ.ศ.</p>
+    <div id="jobsList"></div>
+    <button type="button" class="btn" id="addJob">+ เพิ่มช่วงเวลา</button>
+    <div class="jtotal" aria-live="polite">
+      <div class="row2"><span class="tt" id="jtLbl">รวมที่นับ</span><span class="tv" id="jtVal">0 ปี 0 เดือน</span></div>
+      <p class="tw" id="jtNote"></p>
+    </div>
+    <div class="sheet-f">
+      <button type="button" class="btn" id="jobsCancel">ยกเลิก</button>
+      <button type="button" class="btn pri" id="jobsApply">ใช้ค่านี้ในอายุงาน</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function(){
   var KEY="salary-calc-v15";
   var DEFAULTS={
     positions:[{name:"Site Engineer",base:19000},{name:"Office Engineer/Architect",base:20000},{name:"Design Engineer",base:20000},{name:"Draft-engineer(BIM)",base:18500},{name:"Draftman(ปวช)",base:17000}],
     posIdx:0, tier:3, years:0, months:0, infl:5, lic:false, hon:false, oldSal:23000, oldBonus:1, extra:0, newBonus:3,
-    b1:2000, b2:1000, bLic:1000, bHon:1500, rnd:100, mode:"compound"
+    b1:2000, b2:1000, bLic:1000, bHon:1500, rnd:100, mode:"compound",
+    jobs:[0,1,2,3,4].map(function(){return {on:true,name:"",sm:"",sy:"",em:"",ey:"",now:false};})
   };
   var S=clone(DEFAULTS);
 
@@ -480,6 +534,89 @@ details[open] summary::after{content:"▴"}
     S.months=Math.min(11,Math.max(0,Math.floor(num(S.months,0))));
   }
 
+
+  var MON=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
+  var J=[];
+  function nowPoint(){var d=new Date();return {m:d.getMonth()+1,y:d.getFullYear()+543};}
+  function jobSpan(j){
+    var sm=parseInt(j.sm,10), sy=parseInt(j.sy,10), em, ey;
+    if(j.now){var n=nowPoint();em=n.m;ey=n.y;}else{em=parseInt(j.em,10);ey=parseInt(j.ey,10);}
+    if(!(sm>=1&&sm<=12&&em>=1&&em<=12&&isFinite(sy)&&isFinite(ey))) return {st:"empty"};
+    if(sy<2400||sy>2700||ey<2400||ey>2700) return {st:"year"};
+    var a=sy*12+sm-1, b=ey*12+em-1;
+    if(b<a) return {st:"order"};
+    return {st:"ok",a:a,b:b,len:b-a+1};
+  }
+  function ym(n){return Math.floor(n/12)+" ปี "+(n%12)+" เดือน";}
+  function updateJobs(){
+    var spans=[],counted=0,valid=0,sum=0,iv=[];
+    J.forEach(function(j,i){
+      var sp=jobSpan(j); spans.push(sp);
+      var r=document.getElementById("jr"+i), row=document.getElementById("jb"+i);
+      if(!r) return;
+      row.className="job"+(j.on?"":" off");
+      r.className="jr";
+      if(sp.st==="ok"){
+        valid++;
+        if(j.on){r.textContent="= "+ym(sp.len);counted++;sum+=sp.len;iv.push([sp.a,sp.b]);}
+        else{r.textContent=sp.len+" เดือน (ไม่นับ)";r.className="jr mute";}
+      }else if(sp.st==="order"){r.textContent="เดือนสิ้นสุดอยู่ก่อนเริ่ม";r.className="jr warn";}
+      else if(sp.st==="year"){r.textContent="กรอกปีเป็น พ.ศ. เช่น 2561";r.className="jr warn";}
+      else r.textContent="";
+    });
+    iv.sort(function(x,y){return x[0]-y[0];});
+    var union=0,curA=null,curB=null;
+    iv.forEach(function(p){
+      if(curA===null){curA=p[0];curB=p[1];}
+      else if(p[0]<=curB){if(p[1]>curB)curB=p[1];}
+      else{union+=curB-curA+1;curA=p[0];curB=p[1];}
+    });
+    if(curA!==null) union+=curB-curA+1;
+    $("jtLbl").textContent="รวมที่นับ ("+counted+" จาก "+valid+" ช่วง)";
+    $("jtVal").textContent=(Math.floor(union/12))+" ปี "+(union%12)+" เดือน";
+    $("jtNote").textContent=union+" เดือน"+(sum>union?" · มีช่วงที่ซ้อนกัน นับเดือนที่ซ้ำเพียงครั้งเดียว":"");
+    J._union=union;
+  }
+  function renderJobs(){
+    var box=$("jobsList"); box.innerHTML="";
+    var mopt='<option value="">เดือน</option>'+MON.map(function(m,i){return '<option value="'+(i+1)+'">'+m+'</option>';}).join("");
+    J.forEach(function(j,i){
+      var d=document.createElement("div"); d.className="job"; d.id="jb"+i;
+      d.innerHTML='<div class="jn"><input type="checkbox" class="jc" aria-label="นับช่วงนี้"'+(j.on?' checked':'')+'>'+
+        '<input type="text" class="jt" placeholder="ชื่อบริษัท/หมายเหตุ (ไม่บังคับ)" aria-label="ชื่อบริษัท" value="'+esc(j.name)+'">'+
+        '<button type="button" class="jdel" aria-label="ลบช่วงนี้"'+(J.length<2?' disabled':'')+'>✕</button></div>'+
+        '<div class="jd"><select class="sm" aria-label="เดือนที่เริ่ม">'+mopt+'</select>'+
+        '<input type="number" inputmode="numeric" class="sy" placeholder="ปี พ.ศ." aria-label="ปีที่เริ่ม (พ.ศ.)" value="'+esc(j.sy)+'">'+
+        '<span>ถึง</span><select class="em" aria-label="เดือนที่สิ้นสุด">'+mopt+'</select>'+
+        '<input type="number" inputmode="numeric" class="ey" placeholder="ปี พ.ศ." aria-label="ปีที่สิ้นสุด (พ.ศ.)" value="'+esc(j.ey)+'"></div>'+
+        '<div class="jf"><label class="jnow"><input type="checkbox" class="jnc"'+(j.now?' checked':'')+'>ยังทำอยู่ (ถึงปัจจุบัน)</label><span class="jr" id="jr'+i+'"></span></div>';
+      box.appendChild(d);
+      var sm=d.querySelector(".sm"), em=d.querySelector(".em"), sy=d.querySelector(".sy"), ey=d.querySelector(".ey");
+      sm.value=j.sm; em.value=j.em;
+      function lockEnd(){em.disabled=ey.disabled=!!j.now; if(j.now){var n=nowPoint();em.value=n.m;ey.value=n.y;}else{em.value=j.em;ey.value=j.ey;}}
+      lockEnd();
+      d.querySelector(".jc").addEventListener("change",function(e){j.on=e.target.checked;updateJobs();});
+      d.querySelector(".jt").addEventListener("input",function(e){j.name=e.target.value;});
+      sm.addEventListener("change",function(e){j.sm=e.target.value;updateJobs();});
+      sy.addEventListener("input",function(e){j.sy=e.target.value;updateJobs();});
+      em.addEventListener("change",function(e){j.em=e.target.value;updateJobs();});
+      ey.addEventListener("input",function(e){j.ey=e.target.value;updateJobs();});
+      d.querySelector(".jnc").addEventListener("change",function(e){j.now=e.target.checked;lockEnd();updateJobs();});
+      d.querySelector(".jdel").addEventListener("click",function(){if(J.length<2)return;J.splice(i,1);renderJobs();});
+    });
+    updateJobs();
+  }
+  function openJobs(){
+    J=clone(S.jobs&&S.jobs.length?S.jobs:DEFAULTS.jobs);
+    renderJobs(); $("jobsModal").hidden=false; document.body.style.overflow="hidden";
+  }
+  function closeJobs(){$("jobsModal").hidden=true; document.body.style.overflow="";}
+  function applyJobs(){
+    var t=J._union||0;
+    S.jobs=clone(J); S.years=Math.min(50,Math.floor(t/12)); S.months=t%12;
+    save(); syncInputs(); render(); closeJobs();
+  }
+
   function init(){
     load(); clampYM();
     renderPositionSelect(); renderPosList(); renderTier(); renderMode(); syncInputs(); render();
@@ -505,6 +642,13 @@ details[open] summary::after{content:"▴"}
     $("b2").addEventListener("input",function(e){S.b2=num(e.target.value,0);save();renderTier();render();});
     $("bLic").addEventListener("input",function(e){S.bLic=num(e.target.value,0);save();render();});
     $("rnd").addEventListener("change",function(e){S.rnd=parseInt(e.target.value,10)||1;save();render();});
+    $("openJobs").addEventListener("click",openJobs);
+    $("jobsX").addEventListener("click",closeJobs);
+    $("jobsCancel").addEventListener("click",closeJobs);
+    $("jobsApply").addEventListener("click",applyJobs);
+    $("jobsModal").addEventListener("click",function(e){if(e.target===$("jobsModal"))closeJobs();});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("jobsModal").hidden)closeJobs();});
+    $("addJob").addEventListener("click",function(){J.push({on:true,name:"",sm:"",sy:"",em:"",ey:"",now:false});renderJobs();});
     $("addPos").addEventListener("click",function(){
       S.positions.push({name:"ตำแหน่งใหม่",base:20000});
       save(); renderPositionSelect(); renderPosList(); render();
